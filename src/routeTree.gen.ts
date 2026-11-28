@@ -12,6 +12,8 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as UrgencesRouteImport } from './routes/urgences'
 import { Route as MedicamentsRouteImport } from './routes/medicaments'
 import { Route as GardeRouteImport } from './routes/garde'
+import { Route as ConfidentialiteRouteImport } from './routes/confidentialite'
+import { Route as CguRouteImport } from './routes/cgu'
 import { Route as CarteRouteImport } from './routes/carte'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as AboutRouteImport } from './routes/about'
@@ -30,6 +32,16 @@ const MedicamentsRoute = MedicamentsRouteImport.update({
 const GardeRoute = GardeRouteImport.update({
   id: '/garde',
   path: '/garde',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ConfidentialiteRoute = ConfidentialiteRouteImport.update({
+  id: '/confidentialite',
+  path: '/confidentialite',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CguRoute = CguRouteImport.update({
+  id: '/cgu',
+  path: '/cgu',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CarteRoute = CarteRouteImport.update({
@@ -58,6 +70,8 @@ export interface FileRoutesByFullPath {
   '/about': typeof AboutRoute
   '/admin': typeof AdminRoute
   '/carte': typeof CarteRoute
+  '/cgu': typeof CguRoute
+  '/confidentialite': typeof ConfidentialiteRoute
   '/garde': typeof GardeRoute
   '/medicaments': typeof MedicamentsRoute
   '/urgences': typeof UrgencesRoute
@@ -67,6 +81,8 @@ export interface FileRoutesByTo {
   '/about': typeof AboutRoute
   '/admin': typeof AdminRoute
   '/carte': typeof CarteRoute
+  '/cgu': typeof CguRoute
+  '/confidentialite': typeof ConfidentialiteRoute
   '/garde': typeof GardeRoute
   '/medicaments': typeof MedicamentsRoute
   '/urgences': typeof UrgencesRoute
@@ -77,6 +93,8 @@ export interface FileRoutesById {
   '/about': typeof AboutRoute
   '/admin': typeof AdminRoute
   '/carte': typeof CarteRoute
+  '/cgu': typeof CguRoute
+  '/confidentialite': typeof ConfidentialiteRoute
   '/garde': typeof GardeRoute
   '/medicaments': typeof MedicamentsRoute
   '/urgences': typeof UrgencesRoute
@@ -88,6 +106,8 @@ export interface FileRouteTypes {
     | '/about'
     | '/admin'
     | '/carte'
+    | '/cgu'
+    | '/confidentialite'
     | '/garde'
     | '/medicaments'
     | '/urgences'
@@ -97,6 +117,8 @@ export interface FileRouteTypes {
     | '/about'
     | '/admin'
     | '/carte'
+    | '/cgu'
+    | '/confidentialite'
     | '/garde'
     | '/medicaments'
     | '/urgences'
@@ -106,6 +128,8 @@ export interface FileRouteTypes {
     | '/about'
     | '/admin'
     | '/carte'
+    | '/cgu'
+    | '/confidentialite'
     | '/garde'
     | '/medicaments'
     | '/urgences'
@@ -116,6 +140,8 @@ export interface RootRouteChildren {
   AboutRoute: typeof AboutRoute
   AdminRoute: typeof AdminRoute
   CarteRoute: typeof CarteRoute
+  CguRoute: typeof CguRoute
+  ConfidentialiteRoute: typeof ConfidentialiteRoute
   GardeRoute: typeof GardeRoute
   MedicamentsRoute: typeof MedicamentsRoute
   UrgencesRoute: typeof UrgencesRoute
@@ -142,6 +168,20 @@ declare module '@tanstack/react-router' {
       path: '/garde'
       fullPath: '/garde'
       preLoaderRoute: typeof GardeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/confidentialite': {
+      id: '/confidentialite'
+      path: '/confidentialite'
+      fullPath: '/confidentialite'
+      preLoaderRoute: typeof ConfidentialiteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/cgu': {
+      id: '/cgu'
+      path: '/cgu'
+      fullPath: '/cgu'
+      preLoaderRoute: typeof CguRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/carte': {
@@ -180,6 +220,8 @@ const rootRouteChildren: RootRouteChildren = {
   AboutRoute: AboutRoute,
   AdminRoute: AdminRoute,
   CarteRoute: CarteRoute,
+  CguRoute: CguRoute,
+  ConfidentialiteRoute: ConfidentialiteRoute,
   GardeRoute: GardeRoute,
   MedicamentsRoute: MedicamentsRoute,
   UrgencesRoute: UrgencesRoute,
