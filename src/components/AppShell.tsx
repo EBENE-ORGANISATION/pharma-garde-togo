@@ -1,10 +1,10 @@
 import { Link, useRouterState } from "@tanstack/react-router";
 import { Home, Map, Pill, Info } from "lucide-react";
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { useLang } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import { UpdateBanner } from "@/components/UpdateBanner";
-import { pingUsage } from "@/lib/usage";
+import { getConsent, pingUsage, setConsent, type Consent } from "@/lib/usage";
 
 export function AppShell({
   children,
@@ -17,7 +17,16 @@ export function AppShell({
   const { t } = useLang();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
 
-  useEffect(() => { pingUsage(); }, []);
+  // "oui" par défaut le temps du montage, pour ne pas faire clignoter le bandeau.
+  const [consent, setConsentState] = useState<Consent>("oui");
+  useEffect(() => {
+    setConsentState(getConsent());
+    pingUsage();
+  }, []);
+  const choose = (v: "oui" | "non") => {
+    setConsent(v);
+    setConsentState(v);
+  };
 
   const nav = [
     { to: "/", icon: Home, label: t("home") },
@@ -28,7 +37,7 @@ export function AppShell({
   return (
     <div className="mx-auto flex min-h-screen max-w-md flex-col bg-background">
       {!hideHeader && (
-        <header className="sticky top-0 z-30 flex items-center justify-between gap-3 border-b border-border bg-background/95 px-4 py-3 backdrop-blur" style={{ paddingTop: "calc(0.75rem + env(safe-area-inset-top, 0px))" }}>
+        <header className="print:hidden sticky top-0 z-30 flex items-center justify-between gap-3 border-b border-border bg-background/95 px-4 py-3 backdrop-blur" style={{ paddingTop: "calc(0.75rem + env(safe-area-inset-top, 0px))" }}>
           <Link to="/" className="flex min-w-0 items-center gap-2">
             <div className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-primary text-primary-foreground">
               <Pill className="h-4 w-4" />
@@ -40,10 +49,36 @@ export function AppShell({
         </header>
       )}
 
-      <UpdateBanner />
-      <main className="flex-1 pb-24">{children}</main>
+      <div className="print:hidden"><UpdateBanner /></div>
+      <main className="flex-1 pb-24 print:pb-0">{children}</main>
 
-      <nav className="fixed inset-x-0 bottom-0 z-30 mx-auto max-w-md border-t border-border bg-background/95 backdrop-blur" style={{ paddingBottom: "env(safe-area-inset-bottom, 0px)" }}>
+      {consent === null && (
+        <div
+          role="dialog"
+          aria-label={t("legal_info")}
+          className="fixed inset-x-0 z-40 mx-auto max-w-md px-3 print:hidden"
+          style={{ bottom: "calc(4.5rem + env(safe-area-inset-bottom, 0px))" }}
+        >
+          <div className="rounded-2xl border border-border bg-card p-3.5 text-xs leading-snug shadow-soft">
+            <p>{t("consent_text")}</p>
+            <p className="mt-1.5">
+              <Link to="/confidentialite" className="font-semibold text-primary underline">{t("privacy_policy")}</Link>
+              {" · "}
+              <Link to="/cgu" className="font-semibold text-primary underline">{t("terms")}</Link>
+            </p>
+            <div className="mt-2.5 grid grid-cols-2 gap-2">
+              <button type="button" onClick={() => choose("non")} className="rounded-xl border border-border px-3 py-2 font-bold text-primary-dark">
+                {t("consent_refuse")}
+              </button>
+              <button type="button" onClick={() => choose("oui")} className="rounded-xl bg-primary px-3 py-2 font-bold text-primary-foreground">
+                {t("consent_accept")}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      <nav className="print:hidden fixed inset-x-0 bottom-0 z-30 mx-auto max-w-md border-t border-border bg-background/95 backdrop-blur" style={{ paddingBottom: "env(safe-area-inset-bottom, 0px)" }}>
         <ul className="grid grid-cols-3">
           {nav.map((item) => {
             const active = item.to === "/" ? pathname === "/" : pathname.startsWith(item.to);

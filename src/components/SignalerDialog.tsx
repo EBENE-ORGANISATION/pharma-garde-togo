@@ -4,6 +4,8 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { useLang } from "@/lib/i18n";
 import { supabase } from "@/integrations/supabase/client";
+import { getConsent, getExistingAnonId } from "@/lib/usage";
+import { Link } from "@tanstack/react-router";
 import { AlertCircle, MapPin, Check, X } from "lucide-react";
 
 type SignalablePharmacie = {
@@ -61,12 +63,8 @@ export function SignalerDialog({
 
   async function submit() {
     setState("sending");
-    let anonId: string | null = null;
-    try {
-      anonId = localStorage.getItem("pg_anon_id");
-    } catch {
-      /* ignore */
-    }
+    // Identifiant joint seulement si la mesure d'audience est acceptée.
+    const anonId = getConsent() === "oui" ? getExistingAnonId() : null;
     const { error } = await (supabase as any).from("signalements").insert({
       pharmacie_id: pharmacie.id,
       type,
@@ -190,6 +188,13 @@ export function SignalerDialog({
                       rows={3}
                     />
                   </div>
+
+                  <p className="mt-3 text-[11px] leading-snug text-muted-foreground">
+                    {t("report_privacy")}{" "}
+                    <Link to="/confidentialite" onClick={close} className="underline">
+                      {t("privacy_policy")}
+                    </Link>
+                  </p>
 
                   {state === "error" && (
                     <p className="mt-2 text-xs text-destructive">{t("report_error")}</p>

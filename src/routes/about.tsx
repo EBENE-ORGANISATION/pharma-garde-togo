@@ -1,5 +1,8 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { Pill, AlertTriangle, Phone, Globe, BookOpen, Heart } from "lucide-react";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
+import { Pill, AlertTriangle, Phone, Globe, BookOpen, Heart, Scale } from "lucide-react";
+import { Switch } from "@/components/ui/switch";
+import { getConsent, getExistingAnonId, setConsent } from "@/lib/usage";
 import { AppShell } from "@/components/AppShell";
 import { translations, useLang } from "@/lib/i18n";
 
@@ -11,6 +14,16 @@ const APP_VERSION = "1.0.0";
 
 function AboutPage() {
   const { t, lang, setLang } = useLang();
+  const [stats, setStats] = useState(false);
+  const [anonId, setAnonId] = useState<string | null>(null);
+  useEffect(() => {
+    setStats(getConsent() === "oui");
+    setAnonId(getExistingAnonId());
+  }, []);
+  const toggleStats = (on: boolean) => {
+    setConsent(on ? "oui" : "non");
+    setStats(on);
+  };
 
   const emergencies = [
     { label: t("samu"), num: "111", tone: "emergency" as const },
@@ -106,6 +119,33 @@ function AboutPage() {
               </button>
             ))}
           </div>
+        </div>
+      </section>
+
+      {/* Legal */}
+      <section className="px-4 pt-6">
+        <div className="rounded-[24px] border border-border bg-card p-5 shadow-card">
+          <div className="flex items-center gap-2">
+            <div className="grid h-8 w-8 place-items-center rounded-xl bg-primary-soft text-primary">
+              <Scale className="h-4 w-4" />
+            </div>
+            <h3 className="text-sm font-extrabold uppercase tracking-wide text-primary-dark">
+              {t("legal_info")}
+            </h3>
+          </div>
+          <div className="mt-3 flex flex-col gap-2 text-sm font-semibold">
+            <Link to="/confidentialite" className="text-primary underline">{t("privacy_policy")}</Link>
+            <Link to="/cgu" className="text-primary underline">{t("terms")}</Link>
+          </div>
+          <label className="mt-4 flex items-center justify-between gap-3 text-sm">
+            <span>{t("stats_toggle")}</span>
+            <Switch checked={stats} onCheckedChange={toggleStats} />
+          </label>
+          {anonId && (
+            <p className="mt-3 break-all text-[11px] leading-snug text-muted-foreground">
+              {t("anon_id_label")} <span className="font-mono">{anonId}</span>
+            </p>
+          )}
         </div>
       </section>
 

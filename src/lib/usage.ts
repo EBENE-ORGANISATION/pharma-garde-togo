@@ -6,7 +6,9 @@ const KEY = "pg_anon_id";
 const DIAG_KEY = "pg_usage_diag";
 const SRC_KEY = "pg_src";
 const SRC_RE = /^[a-z0-9_-]{1,32}$/;
+const CONSENT_KEY = "pg_stats_consent";
 let started = false;
+let arrivalSent = false;
 let pinging = false;
 let lastPingAt = 0;
 const PING_INTERVAL_MS = 60 * 60 * 1000;
@@ -50,6 +52,28 @@ function getAnonId(): string {
   return id;
 }
 
+// Mesure d'audience en opt-in : rien n'est envoyé tant que l'utilisateur n'a pas accepté.
+export type Consent = "oui" | "non" | null;
+
+export function getConsent(): Consent {
+  try {
+    const v = localStorage.getItem(CONSENT_KEY);
+    return v === "oui" || v === "non" ? v : null;
+  } catch {
+    return null;
+  }
+}
+
+export function setConsent(v: "oui" | "non") {
+  try { localStorage.setItem(CONSENT_KEY, v); } catch { /* ignore */ }
+  if (v === "oui") void pingUsage();
+}
+
+// Identifiant affiché dans À propos pour exercer ses droits (null si jamais créé).
+export function getExistingAnonId(): string | null {
+  try { return localStorage.getItem(KEY); } catch { return null; }
+}
+
 function saveDiag(msg: string) {
   try { localStorage.setItem(DIAG_KEY, `${new Date().toISOString()} — ${msg}`); } catch { /* ignore */ }
 }
@@ -81,7 +105,7 @@ export async function pingUsage() {
       if (isActive) void pingUsage();
     }).catch(() => undefined);
   }
-  if (pinging || Date.now() - lastPingAt < PING_INTERVAL_MS) return;
+  if (getConsent() !== "oui" || pinging || Date.now() - lastPingAt < PING_INTERVAL_MS) return;
   pinging = true;
   try {
     const isNative = Capacitor.isNativePlatform();
@@ -89,6 +113,7 @@ export async function pingUsage() {
     saveDiag(`début — natif=${isNative}, plateforme=${platform}`);
 
     const version = isNative ? await nativeVersion() : "web";
+    if (getConsent() !== "oui") return; // retrait pendant la lecture de la version
     const anonId = getAnonId();
     const current = sourceFromUrl();
     const source = firstSource(current);
@@ -101,7 +126,7 @@ export async function pingUsage() {
       p_source: source ?? "",
     });
     // Migration absente ou v2 en échec : on retombe sur l'ancien ping pour ne pas perdre la visite.
-    if (error) {
+    if (error && getConsent() === "oui") {
       ({ error } = await supabase.rpc("ping_usage", {
         p_anon_id: anonId,
         p_platform: platform,
@@ -115,7 +140,10 @@ export async function pingUsage() {
       saveDiag(`OK — ${platform} / ${version} envoyé`);
     }
 
-    if (first && current) trackEvent("arrivee", current);
+    if (current && !arrivalSent) {
+      arrivalSent = true;
+      trackEvent("arrivee", current);
+    }
   } catch (e) {
     saveDiag(`EXCEPTION — ${e instanceof Error ? e.message : String(e)}`);
   } finally {
@@ -126,6 +154,7 @@ export async function pingUsage() {
 // Envoi « tire et oublie » : une mesure perdue (hors-ligne) ne doit jamais gêner l'utilisateur.
 // fetch keepalive (et non supabase-js) : la requête survit à l'ouverture du composeur ou de Maps.
 export function trackEvent(event: UsageEvent, detail?: string) {
+  if (getConsent() !== "oui") return;
   try {
     const row: { anon_id: string; event: UsageEvent; detail?: string } = { anon_id: getAnonId(), event };
     if (detail && SRC_RE.test(detail)) row.detail = detail;
