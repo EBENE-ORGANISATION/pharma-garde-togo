@@ -3,7 +3,6 @@ import { Home, Map, Pill, Info } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { useLang } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
-import { UpdateBanner } from "@/components/UpdateBanner";
 import { getConsent, pingUsage, setConsent, type Consent } from "@/lib/usage";
 
 export function AppShell({
@@ -49,7 +48,6 @@ export function AppShell({
         </header>
       )}
 
-      <div className="print:hidden"><UpdateBanner /></div>
       <main className="flex-1 pb-24 print:pb-0">{children}</main>
 
       {consent === null && (

@@ -82,7 +82,7 @@ export function getDiag(): string {
   try { return localStorage.getItem(DIAG_KEY) ?? "aucun ping enregistré"; } catch { return "indisponible"; }
 }
 
-async function nativeVersion(): Promise<string> {
+export async function nativeVersion(): Promise<string> {
   try {
     const info = await Promise.race([
       App.getInfo(),

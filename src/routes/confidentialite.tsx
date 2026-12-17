@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { LEGAL_UPDATED, LegalPage, Mail } from "@/components/LegalPage";
+import { LegalPage, Mail } from "@/components/LegalPage";
 
 export const Route = createFileRoute("/confidentialite")({
   head: () => ({ meta: [{ title: "Politique de confidentialité — PharmaGarde" }] }),
@@ -8,7 +8,7 @@ export const Route = createFileRoute("/confidentialite")({
 
 function ConfidentialitePage() {
   return (
-    <LegalPage title="Politique de confidentialité">
+    <LegalPage title="Politique de confidentialité" updated="17 décembre 2026">
       <p>
         PharmaGarde aide à trouver une pharmacie de garde ou ouverte au Togo. Vous pouvez l'utiliser
         sans créer de compte et sans donner votre nom, votre numéro ou votre adresse e-mail. Cette
@@ -43,7 +43,10 @@ function ConfidentialitePage() {
           une copie des listes de pharmacies, de gardes et de médicaments, pour que l'application
           fonctionne hors connexion ;
         </li>
-        <li>la dernière version de l'application que vous avez choisi d'ignorer.</li>
+        <li>
+          dans les versions Android 1.0.53 et antérieures, la dernière mise à jour que vous avez
+          choisi d'ignorer.
+        </li>
       </ul>
       <p>
         <strong>Votre position GPS</strong> n'est utilisée que si vous l'autorisez. Elle sert, sur
@@ -97,9 +100,8 @@ function ConfidentialitePage() {
         conservation (point 7), sauf si vous demandez leur effacement (point 9).
       </p>
       <p>
-        Les versions de l'application publiées avant le {LEGAL_UPDATED} envoyaient cette mesure sans
-        demander votre accord. Installez la dernière version (l'application vous la propose) pour
-        bénéficier de ce choix.
+        Les versions de l'application publiées avant le 28 novembre 2026 envoyaient cette mesure
+        sans demander votre accord. Installez la dernière version pour bénéficier de ce choix.
       </p>
 
       <h2>4. Signalements</h2>
@@ -149,8 +151,9 @@ function ConfidentialitePage() {
           Google Fonts, qui reçoit votre adresse IP.
         </li>
         <li>
-          <strong>Mise à jour</strong> : l'application Android interroge GitHub pour savoir si une
-          nouvelle version existe.
+          <strong>Mise à jour</strong> : l'application Android distribuée par Google Play est mise à
+          jour par Google Play. Les versions 1.0.53 et antérieures, installées hors de Google Play,
+          interrogent GitHub pour savoir si une nouvelle version existe.
         </li>
       </ul>
       <p>
@@ -203,8 +206,11 @@ function ConfidentialitePage() {
         <li>Supabase (base de données et connexion des administrateurs) ;</li>
         <li>Cloudflare (hébergement du site) ;</li>
         <li>OpenStreetMap Foundation (cartes et recherche de lieux) ;</li>
-        <li>Google (polices de caractères, et Google Maps si vous demandez un itinéraire) ;</li>
-        <li>GitHub (distribution et mises à jour de l'application Android).</li>
+        <li>
+          Google (distribution et mises à jour de l'application Android par Google Play, polices de
+          caractères, et Google Maps si vous demandez un itinéraire) ;
+        </li>
+        <li>GitHub (versions Android 1.0.53 et antérieures, installées hors de Google Play).</li>
       </ul>
       <p>
         Ces prestataires sont établis hors du Togo (principalement aux États-Unis et au Royaume-Uni)

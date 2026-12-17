@@ -1,10 +1,11 @@
-name: Build APK Android
+# Ne pas renommer ce fichier : github.run_number sert de versionCode et repartirait de 1.
+name: Build Android (AAB + APK)
 
 on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   build:
@@ -47,7 +48,7 @@ jobs:
       - name: Décoder le keystore de signature
         run: echo "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" | base64 --decode > android/app/pharmagarde-release.keystore
 
-      - name: Build APK release signé
+      - name: Build AAB (Google Play) et APK signés
         working-directory: android
         env:
           ANDROID_KEYSTORE_PATH: ${{ github.workspace }}/android/app/pharmagarde-release.keystore
@@ -56,7 +57,15 @@ jobs:
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           chmod +x gradlew
-          ./gradlew assembleRelease --no-daemon -PversionCode=${{ github.run_number }} -PversionName=1.0.${{ github.run_number }}
+          ./gradlew bundleRelease assembleRelease --no-daemon -PversionCode=${{ github.run_number }} -PversionName=1.0.${{ github.run_number }}
+
+      - name: Upload AAB
+        uses: actions/upload-artifact@v4
+        with:
+          name: pharmagarde-aab
+          path: android/app/build/outputs/bundle/release/app-release.aab
+          if-no-files-found: error
+          retention-days: 90
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
@@ -64,13 +73,4 @@ jobs:
           name: pharmagarde-apk
           path: android/app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
-
-      - name: Publier l'APK en Release
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          gh release create "build-${{ github.run_number }}" \
-            android/app/build/outputs/apk/release/app-release.apk \
-            --title "PharmaGarde build ${{ github.run_number }}" \
-            --notes "Build automatique de l'APK signé." \
-            --latest
+          retention-days: 90

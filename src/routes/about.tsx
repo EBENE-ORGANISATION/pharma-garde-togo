@@ -1,8 +1,9 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
+import { Capacitor } from "@capacitor/core";
 import { Pill, AlertTriangle, Phone, Globe, BookOpen, Heart, Scale } from "lucide-react";
 import { Switch } from "@/components/ui/switch";
-import { getConsent, getExistingAnonId, setConsent } from "@/lib/usage";
+import { getConsent, getExistingAnonId, nativeVersion, setConsent } from "@/lib/usage";
 import { AppShell } from "@/components/AppShell";
 import { translations, useLang } from "@/lib/i18n";
 
@@ -10,15 +11,17 @@ export const Route = createFileRoute("/about")({
   component: AboutPage,
 });
 
-const APP_VERSION = "1.0.0";
-
 function AboutPage() {
   const { t, lang, setLang } = useLang();
   const [stats, setStats] = useState(false);
+  const [version, setVersion] = useState("");
   const [anonId, setAnonId] = useState<string | null>(null);
   useEffect(() => {
     setStats(getConsent() === "oui");
     setAnonId(getExistingAnonId());
+    // "apk" est la valeur de secours quand la version est illisible : on n'affiche rien.
+    if (Capacitor.isNativePlatform())
+      void nativeVersion().then((v) => setVersion(v === "apk" ? "" : v));
   }, []);
   const toggleStats = (on: boolean) => {
     setConsent(on ? "oui" : "non");
@@ -41,9 +44,11 @@ function AboutPage() {
           </div>
           <div>
             <h1 className="text-xl font-extrabold leading-tight">{t("app_name")}</h1>
-            <p className="text-xs font-medium text-primary-foreground/80">
-              {t("version")} {APP_VERSION}
-            </p>
+            {version && (
+              <p className="text-xs font-medium text-primary-foreground/80">
+                {t("version")} {version}
+              </p>
+            )}
           </div>
         </div>
         <p className="mt-4 text-sm leading-relaxed text-primary-foreground/95">
@@ -165,7 +170,8 @@ function AboutPage() {
           </p>
         </div>
         <p className="mt-5 flex items-center justify-center gap-1.5 text-xs font-semibold text-muted-foreground">
-          <Heart className="h-3.5 w-3.5 text-primary" /> Togo · {t("version")} {APP_VERSION}
+          <Heart className="h-3.5 w-3.5 text-primary" /> Togo
+          {version && ` · ${t("version")} ${version}`}
         </p>
       </section>
     </AppShell>

@@ -8,7 +8,7 @@ export const Route = createFileRoute("/cgu")({
 
 function CguPage() {
   return (
-    <LegalPage title="Conditions générales d'utilisation">
+    <LegalPage title="Conditions générales d'utilisation" updated="28 novembre 2026">
       <h2>1. Éditeur</h2>
       <p>
         PharmaGarde est édité par EBENE SERVICES, SARL unipersonnelle (SARLU), RCCM
