@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { AppShell } from "@/components/AppShell";
 import { useLang } from "@/lib/i18n";
 
-export const CONTACT_EMAIL = "nodbelei@gmail.com";
+export const CONTACT_EMAIL = "ennodbelei75@gmail.com";
 
 export function Mail() {
   return (
