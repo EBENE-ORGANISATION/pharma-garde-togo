@@ -38,7 +38,7 @@ La langue se change d'un geste depuis l'accueil.
 VOS DONNÉES
 • Votre position sert à calculer les distances sur votre téléphone. Elle n'est envoyée à nos serveurs que si vous la joignez vous-même à un signalement.
 • La mesure d'audience est désactivée tant que vous ne l'avez pas acceptée. Vous pouvez la couper à tout moment.
-• Politique de confidentialité : https://pharmagarde.pages.dev/confidentialite
+• Politique de confidentialité : https://pharmagarde-togo.com/confidentialite
 
 D'OÙ VIENNENT LES INFORMATIONS
 Les gardes proviennent du site de l'Ordre national des pharmaciens du Togo : https://www.pharmaciens.tg/on-call
@@ -67,8 +67,8 @@ Première version de PharmaGarde sur Google Play : pharmacies de garde et ouvert
 | Catégorie | Médecine |
 | Pays | Togo (à élargir plus tard si besoin) |
 | E-mail public | ennodbelei75@gmail.com |
-| Site web | https://pharmagarde.pages.dev |
-| Politique de confidentialité | https://pharmagarde.pages.dev/confidentialite |
+| Site web | https://pharmagarde-togo.com |
+| Politique de confidentialité | https://pharmagarde-togo.com/confidentialite |
 
 ## Images et textes alternatifs (140 caractères max)
 
