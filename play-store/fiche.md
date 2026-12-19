@@ -50,7 +50,7 @@ Les informations sont indicatives et peuvent contenir des erreurs. Appelez la ph
 PharmaGarde n'est pas un dispositif médical et ne permet pas de diagnostiquer, traiter, guérir ou prévenir une maladie. Pour tout avis médical, diagnostic ou traitement, consultez un professionnel de santé. En cas d'urgence vitale, appelez les secours.
 
 CONTACT
-nodbelei@gmail.com
+ennodbelei75@gmail.com
 ```
 
 ## Notes de la première version (500 caractères max)
@@ -66,7 +66,7 @@ Première version de PharmaGarde sur Google Play : pharmacies de garde et ouvert
 | Type | Application, gratuite |
 | Catégorie | Médecine |
 | Pays | Togo (à élargir plus tard si besoin) |
-| E-mail public | nodbelei@gmail.com |
+| E-mail public | ennodbelei75@gmail.com |
 | Site web | https://pharmagarde-togo.com |
 | Politique de confidentialité | https://pharmagarde-togo.com/confidentialite |
 
