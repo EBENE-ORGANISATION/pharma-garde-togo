@@ -144,6 +144,18 @@ export const translations: Dict = {
   },
   consent_accept: { fr: "Accepter", en: "Accept" },
   consent_refuse: { fr: "Refuser", en: "Decline" },
+  install_title: { fr: "Installer PharmaGarde", en: "Install PharmaGarde" },
+  install_text: {
+    fr: "Accès en un geste depuis votre écran d'accueil.",
+    en: "One-tap access from your home screen.",
+  },
+  install_button: { fr: "Installer", en: "Install" },
+  install_later: { fr: "Plus tard", en: "Later" },
+  install_ios_steps: {
+    fr: "Touchez Partager, puis « Sur l'écran d'accueil », puis « Ajouter ».",
+    en: "Tap Share, then “Add to Home Screen”, then “Add”.",
+  },
+  install_ok: { fr: "J'ai compris", en: "Got it" },
   privacy_policy: { fr: "Politique de confidentialité", en: "Privacy policy" },
   terms: { fr: "Conditions d'utilisation", en: "Terms of use" },
   legal_info: { fr: "Informations légales", en: "Legal information" },

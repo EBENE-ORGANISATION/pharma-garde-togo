@@ -8,7 +8,7 @@ export const Route = createFileRoute("/confidentialite")({
 
 function ConfidentialitePage() {
   return (
-    <LegalPage title="Politique de confidentialité" updated="17 décembre 2026">
+    <LegalPage title="Politique de confidentialité" updated="21 décembre 2026">
       <p>
         PharmaGarde aide à trouver une pharmacie de garde ou ouverte au Togo. Vous pouvez l'utiliser
         sans créer de compte et sans donner votre nom, votre numéro ou votre adresse e-mail. Cette
@@ -42,6 +42,10 @@ function ConfidentialitePage() {
         <li>
           une copie des listes de pharmacies, de gardes et de médicaments, pour que l'application
           fonctionne hors connexion ;
+        </li>
+        <li>
+          sur le site, si vous avez fermé le bandeau d'installation, la date de ce choix, pour ne
+          pas le réafficher pendant 30 jours ;
         </li>
         <li>
           dans les versions Android 1.0.53 et antérieures, la dernière mise à jour que vous avez
