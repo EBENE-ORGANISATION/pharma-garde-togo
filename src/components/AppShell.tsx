@@ -3,6 +3,7 @@ import { Home, Map, Pill, Info } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { useLang } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
+import { InstallBanner } from "@/components/InstallBanner";
 import { getConsent, pingUsage, setConsent, type Consent } from "@/lib/usage";
 
 export function AppShell({
@@ -49,6 +50,8 @@ export function AppShell({
       )}
 
       <main className="flex-1 pb-24 print:pb-0">{children}</main>
+
+      {consent !== null && !pathname.startsWith("/carte") && !pathname.startsWith("/urgences") && <InstallBanner />}
 
       {consent === null && (
         <div

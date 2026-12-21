@@ -1,8 +1,10 @@
 import { QueryClient } from "@tanstack/react-query";
 import { createRouter } from "@tanstack/react-router";
 import { routeTree } from "./routeTree.gen";
+import { initInstallPrompt } from "./lib/install-prompt";
 
 export const getRouter = () => {
+  initInstallPrompt();
   const queryClient = new QueryClient();
 
   const router = createRouter({
