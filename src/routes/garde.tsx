@@ -7,6 +7,7 @@ import { useZone } from "@/lib/zone-store";
 import { usePharmacies, useAllPharmacies, useZones } from "@/lib/supabase-hooks";
 import { useUserLocation, haversineKm, formatKm } from "@/lib/geo";
 import { useModeOuverture } from "@/lib/horaires";
+import { useAutoZone } from "@/lib/use-auto-zone";
 import { SignalerDialog } from "@/components/SignalerDialog";
 import { PharmacySheet } from "@/components/PharmacySheet";
 import type { Pharmacy } from "@/lib/db";
@@ -36,6 +37,7 @@ function GardePage() {
   const loading = mode === "jour" ? allLoading : gardeLoading;
 
   const loc = useUserLocation();
+  const locate = useAutoZone();
 
   const sorted = useMemo(() => {
     if (!loc.coords) return list;
@@ -94,7 +96,7 @@ function GardePage() {
         <div className="mt-4">
           {!loc.coords ? (
             <button
-              onClick={loc.request}
+              onClick={locate}
               disabled={loc.status === "loading"}
               className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-primary/30 bg-primary-soft px-3 py-2.5 text-sm font-bold text-primary-dark active:scale-[0.98] disabled:opacity-60"
             >
