@@ -151,6 +151,30 @@ function RootComponent() {
     };
   }, []);
 
+  // Appli installée (PWA ou APK) : Android la rouvre là où on l'avait laissée.
+  // Après 30 min en arrière-plan, on repart de l'accueil, comme à un premier lancement.
+  const router = useRouter();
+  useEffect(() => {
+    const installed =
+      Capacitor.isNativePlatform() || window.matchMedia("(display-mode: standalone)").matches;
+    if (!installed) return;
+    let hiddenAt = 0;
+    const onChange = () => {
+      if (document.visibilityState === "hidden") {
+        hiddenAt = Date.now();
+      } else if (
+        hiddenAt &&
+        Date.now() - hiddenAt > 30 * 60 * 1000 &&
+        window.location.pathname !== "/" &&
+        !window.location.pathname.startsWith("/admin")
+      ) {
+        void router.navigate({ to: "/" });
+      }
+    };
+    document.addEventListener("visibilitychange", onChange);
+    return () => document.removeEventListener("visibilitychange", onChange);
+  }, [router]);
+
   return (
     <QueryClientProvider client={queryClient}>
       <LanguageProvider>

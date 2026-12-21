@@ -160,6 +160,7 @@ export const translations: Dict = {
   terms: { fr: "Conditions d'utilisation", en: "Terms of use" },
   legal_info: { fr: "Informations légales", en: "Legal information" },
   stats_toggle: { fr: "Mesure d'audience", en: "Usage measurement" },
+  anon_id_show: { fr: "Afficher mon identifiant", en: "Show my identifier" },
   anon_id_label: {
     fr: "Identifiant de cet appareil (à indiquer pour toute demande sur vos données) :",
     en: "This device's identifier (quote it in any request about your data):",
