@@ -147,9 +147,14 @@ function AboutPage() {
             <Switch checked={stats} onCheckedChange={toggleStats} />
           </label>
           {anonId && (
-            <p className="mt-3 break-all text-[11px] leading-snug text-muted-foreground">
-              {t("anon_id_label")} <span className="font-mono">{anonId}</span>
-            </p>
+            <details className="mt-3 text-[11px] leading-snug text-muted-foreground">
+              <summary className="cursor-pointer font-semibold text-primary">
+                {t("anon_id_show")}
+              </summary>
+              <p className="mt-1.5 break-all">
+                {t("anon_id_label")} <span className="font-mono">{anonId}</span>
+              </p>
+            </details>
           )}
         </div>
       </section>
