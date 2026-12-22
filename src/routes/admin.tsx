@@ -13,6 +13,7 @@ import { GardeBandeau } from "@/components/admin/GardeBandeau";
 import { JoursFeriesTab } from "@/components/admin/JoursFeriesTab";
 import { GeocodageTab } from "@/components/admin/GeocodageTab";
 import { NumerosUrgenceTab } from "@/components/admin/NumerosUrgenceTab";
+import { DoubleAuth } from "@/components/admin/DoubleAuth";
 import { StatsTab } from "@/components/admin/StatsTab";
 import { SignalementsTab } from "@/components/admin/SignalementsTab";
 
@@ -73,9 +74,13 @@ function LoginForm() {
   );
 }
 
+type Acces = "admin" | "refus" | "code" | "erreur";
+
 function AdminPage() {
   const [session, setSession] = useState<Session | null | undefined>(undefined);
-  const [isAdmin, setIsAdmin] = useState<boolean | null>(null);
+  const [acces, setAcces] = useState<Acces | null>(null);
+  const [essai, setEssai] = useState(0);
+  const isAdmin = acces === "admin";
   const [zones, setZones] = useState<Zone[]>([]);
   const [activeTab, setActiveTab] = useState("planning");
 
@@ -87,19 +92,40 @@ function AdminPage() {
     return () => sub.subscription.unsubscribe();
   }, []);
 
+  // Des chaînes et non l'objet session : supabase-js en réémet un nouveau à chaque retour sur l'onglet.
+  const userId = session?.user.id;
+  const accessToken = session?.access_token;
+
+  // Autre utilisateur ou déconnexion : on repart de zéro. Pas au renouvellement du jeton,
+  // pour ne pas fermer les onglets en cours de saisie.
   useEffect(() => {
-    if (!session) {
-      setIsAdmin(null);
-      return;
-    }
+    setAcces(null);
+  }, [userId]);
+
+  useEffect(() => {
+    if (!accessToken) return;
     let cancelled = false;
-    checkIsAdmin().then((ok) => {
-      if (!cancelled) setIsAdmin(ok);
-    });
+    (async () => {
+      const { data, error } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+      if (error) throw error;
+      if (data.currentLevel !== "aal2") return "code" as const;
+      return (await checkIsAdmin()) ? ("admin" as const) : ("refus" as const);
+    })()
+      .catch(() => "erreur" as const)
+      .then((suite) => {
+        if (cancelled) return;
+        // Une coupure réseau ne ferme pas l'admin déjà ouvert : la base contrôle chaque action.
+        setAcces((avant) => (suite === "erreur" && avant === "admin" ? avant : suite));
+      });
     return () => {
       cancelled = true;
     };
-  }, [session]);
+  }, [accessToken, essai]);
+
+  async function deconnecter() {
+    const { error } = await supabase.auth.signOut();
+    if (error) window.alert(`Déconnexion impossible : ${error.message}`);
+  }
 
   useEffect(() => {
     if (!isAdmin) return;
@@ -122,7 +148,7 @@ function AdminPage() {
     return <LoginForm />;
   }
 
-  if (isAdmin === null) {
+  if (acces === null) {
     return (
       <div className="grid min-h-screen place-items-center text-sm text-muted-foreground">
         Vérification des droits…
@@ -130,14 +156,23 @@ function AdminPage() {
     );
   }
 
+  if (acces === "code") return <DoubleAuth onSignOut={deconnecter} />;
+
   if (!isAdmin) {
     return (
       <div className="grid min-h-screen place-items-center px-4 text-center">
         <div className="space-y-4">
           <p className="text-sm text-muted-foreground">
-            Ce compte n'a pas les droits administrateur.
+            {acces === "erreur"
+              ? "Impossible de vérifier vos droits. Vérifiez votre connexion."
+              : "Ce compte n'a pas les droits administrateur."}
           </p>
-          <Button variant="outline" onClick={() => supabase.auth.signOut()}>
+          {acces === "erreur" && (
+            <Button className="mr-2" onClick={() => setEssai((n) => n + 1)}>
+              Réessayer
+            </Button>
+          )}
+          <Button variant="outline" onClick={deconnecter}>
             Se déconnecter
           </Button>
         </div>
@@ -149,7 +184,7 @@ function AdminPage() {
     <div className="mx-auto max-w-3xl px-4 py-6">
       <div className="mb-6 flex items-center justify-between">
         <h1 className="text-xl font-bold">PharmaGarde — Admin</h1>
-        <Button variant="outline" size="sm" onClick={() => supabase.auth.signOut()}>
+        <Button variant="outline" size="sm" onClick={deconnecter}>
           Se déconnecter
         </Button>
       </div>
