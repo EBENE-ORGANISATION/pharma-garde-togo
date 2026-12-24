@@ -6,7 +6,7 @@
 // You can pass additional config via defineConfig({ vite: { ... }, etc... }) if needed.
 import type {} from "nitro/vite"; // types de l'option vite.nitro
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 
 // Le prérendu de TanStack Start importe dist/server/server.js, mais Nitro nomme
@@ -29,7 +29,7 @@ function shimPrerenderServer() {
   };
 }
 
-// Injecte une version unique dans le service worker à chaque build : le navigateur
+// Injecte la liste des fichiers du site (hors admin) et une version unique dans le service worker à chaque build : le navigateur
 // détecte le changement, installe le nouveau SW et purge l'ancien cache (hors-ligne fiable).
 function stampServiceWorker() {
   return {
@@ -41,7 +41,15 @@ function stampServiceWorker() {
         if (!existsSync(sw)) continue;
         const src = readFileSync(sw, "utf8");
         if (!src.includes("__BUILD_VERSION__")) continue;
-        writeFileSync(sw, src.replace(/__BUILD_VERSION__/g, version));
+        const files = readdirSync(resolve(dir, "static"))
+          .filter((f) => f !== "404.html" && !f.startsWith("admin-"))
+          .map((f) => `/static/${f}`);
+        writeFileSync(
+          sw,
+          src
+            .replace(/__BUILD_VERSION__/g, version)
+            .replace("[/* __BUILD_FILES__ */]", JSON.stringify(files)),
+        );
       }
     },
   };

@@ -12,6 +12,9 @@ const PRECACHE_URLS = [
   "/offline.html",
   "/icons/icon-192.png",
   "/icons/icon-512.png",
+  // Fichiers du site, ajoutés au build (vite.config.ts) : sans eux, la page hors ligne reste blanche.
+  // S'il en manque un, l'installation échoue et l'ancienne version reste en place.
+  ...[/* __BUILD_FILES__ */],
 ];
 
 // Hosts whose responses are safe to cache-first at runtime (map tiles,
