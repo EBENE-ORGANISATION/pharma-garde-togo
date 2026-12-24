@@ -42,6 +42,25 @@ export function modeOuverture(
   return minutes >= 7 * 60 && minutes < 20 * 60 ? "jour" : "garde";
 }
 
+const JOUR_MS = 24 * 60 * 60 * 1000;
+
+/**
+ * Période d'une garde publiée, d'après sa semaine ISO (« 2026-W52 ») :
+ * du lundi au lundi suivant 8h, heure de fin de la dernière nuit de garde.
+ */
+export function periodeGarde(semaine: string): { debut: Date; fin: Date } {
+  const [annee, num] = semaine.split("-W").map(Number);
+  const jan4 = Date.UTC(annee, 0, 4); // toujours dans la semaine 1
+  const lundi1 = jan4 - ((new Date(jan4).getUTCDay() + 6) % 7) * JOUR_MS;
+  const debut = lundi1 + (num - 1) * 7 * JOUR_MS;
+  return { debut: new Date(debut), fin: new Date(debut + 7 * JOUR_MS + 8 * 60 * 60 * 1000) };
+}
+
+/** Vrai si la garde est terminée, ou si on ne sait pas de quelle semaine elle date. */
+export function gardePerimee(semaine: string | null, now: Date = new Date()): boolean {
+  return !semaine || !(now < periodeGarde(semaine).fin);
+}
+
 /** Heure de fermeture du jour : 13h le samedi, 20h en semaine. */
 function heureFermeture(now: Date): number {
   return now.getUTCDay() === 6 ? 13 : 20;

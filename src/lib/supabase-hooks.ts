@@ -127,6 +127,8 @@ export function useEmergencies(zoneId: string | null) {
 export function usePharmacies(zoneId: string | null) {
   const [items, setItems] = useState<Pharmacy[]>([]);
   const [loading, setLoading] = useState(true);
+  // Semaine de la garde affichée (ex. « 2026-W52 »), null si inconnue.
+  const [semaine, setSemaine] = useState<string | null>(null);
   useEffect(() => {
     let cancelled = false;
     const db = getDb();
@@ -137,14 +139,16 @@ export function usePharmacies(zoneId: string | null) {
     }
     // Zone changée : on repart de zéro pour ne jamais montrer la liste d'une autre zone.
     setItems([]);
+    setSemaine(null);
     setLoading(true);
     (async () => {
-      // 1. cache-first
+      // 1. cache-first : la liste publiée elle-même, pour que pharmacies et semaine aillent ensemble.
       if (db) {
         try {
-          const cached = await db.pharmacies.where("zone_id").equals(zoneId).toArray();
-          if (!cancelled && cached.length > 0) {
-            setItems([...cached].sort(byNom));
+          const snap = await db.snapshots.get(zoneId);
+          if (!cancelled && snap?.data?.pharmacies) {
+            setItems([...snap.data.pharmacies].sort(byNom));
+            setSemaine(snap.semaine);
             setLoading(false);
           }
         } catch {
@@ -165,49 +169,22 @@ export function usePharmacies(zoneId: string | null) {
         if (snapError) throw snapError;
         const snapPharmacies = (snap?.data as { pharmacies?: Pharmacy[] } | null)?.pharmacies;
         if (snap && Array.isArray(snapPharmacies)) {
-          const fresh = [...snapPharmacies].sort(byNom);
-          setItems(fresh);
+          setItems([...snapPharmacies].sort(byNom));
+          setSemaine(snap.semaine);
           if (db) {
-            await db.transaction("rw", db.pharmacies, db.snapshots, async () => {
-              await db.pharmacies.where("zone_id").equals(zoneId).delete();
-              await db.pharmacies.bulkPut(fresh);
-              await db.snapshots.put({
-                zone_id: zoneId,
-                version: snap.version,
-                semaine: snap.semaine,
-                published_at: snap.published_at,
-                data: snap.data as ZoneSnapshot["data"],
-                cached_at: Date.now(),
-              });
+            await db.snapshots.put({
+              zone_id: zoneId,
+              version: snap.version,
+              semaine: snap.semaine,
+              published_at: snap.published_at,
+              data: snap.data as ZoneSnapshot["data"],
+              cached_at: Date.now(),
             });
           }
-          setLoading(false);
-          return;
         }
       } catch {
-        // snapshots unreachable: fall through to raw table
-      }
-
-      // 3. fallback: raw table query
-      try {
-        const { data, error } = await supabase
-          .from("pharmacies")
-          .select("id, nom, adresse, telephone, latitude, longitude, zone_id")
-          .eq("actif", true)
-          .eq("zone_id", zoneId)
-          .order("nom", { ascending: true });
-        if (cancelled) return;
-        if (error) throw error;
-        const fresh = (data ?? []) as Pharmacy[];
-        setItems(fresh);
-        if (db) {
-          await db.transaction("rw", db.pharmacies, async () => {
-            await db.pharmacies.where("zone_id").equals(zoneId).delete();
-            await db.pharmacies.bulkPut(fresh);
-          });
-        }
-      } catch {
-        // offline: keep cached items already shown
+        // Hors ligne : on garde la liste en cache. Jamais la table `pharmacies` à la place :
+        // toutes les pharmacies de la zone passeraient pour être de garde.
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -216,7 +193,7 @@ export function usePharmacies(zoneId: string | null) {
       cancelled = true;
     };
   }, [zoneId]);
-  return { items, loading };
+  return { items, loading, semaine };
 }
 
 function normalize(s: string) {

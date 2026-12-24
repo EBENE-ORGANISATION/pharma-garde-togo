@@ -12,6 +12,9 @@ const PRECACHE_URLS = [
   "/offline.html",
   "/icons/icon-192.png",
   "/icons/icon-512.png",
+  // Fichiers du site, ajoutés au build (vite.config.ts) : sans eux, la page hors ligne reste blanche.
+  // S'il en manque un, l'installation échoue et l'ancienne version reste en place.
+  ...[/* __BUILD_FILES__ */],
 ];
 
 // Hosts whose responses are safe to cache-first at runtime (map tiles,
@@ -24,6 +27,11 @@ self.addEventListener("install", (event) => {
     caches
       .open(CACHE_NAME)
       .then((cache) => cache.addAll(PRECACHE_URLS))
+      .catch(async (error) => {
+        // Installation incomplète : ne pas laisser un cache vide passer pour la version précédente.
+        await caches.delete(CACHE_NAME);
+        throw error;
+      })
       .then(() => self.skipWaiting()),
   );
 });
@@ -36,6 +44,8 @@ self.addEventListener("activate", (event) => {
         Promise.all(
           keys
             .filter((key) => key.startsWith("pharmagarde-") && key !== CACHE_NAME)
+            // On garde la version précédente : des pages déjà ouvertes s'en servent encore.
+            .slice(0, -1)
             .map((key) => caches.delete(key)),
         ),
       )
@@ -50,6 +60,11 @@ async function cacheFirst(request, cache) {
   const cached = await cache.match(request);
   if (cached && !isHtml(cached)) return cached;
   const response = await fetch(request);
+  if (response.status === 404) {
+    // Page restée ouverte pendant une mise à jour : fichier de la version précédente.
+    const previous = await caches.match(request);
+    if (previous && !isHtml(previous)) return previous;
+  }
   if ((response.ok && !isHtml(response)) || response.type === "opaque") {
     cache.put(request, response.clone());
   }
@@ -72,32 +87,18 @@ self.addEventListener("fetch", (event) => {
   const isStaticAsset =
     sameOrigin && (url.pathname.startsWith("/static/") || url.pathname.startsWith("/icons/"));
 
-  // Navigations (HTML pages): stale-while-revalidate.
-  // On répond immédiatement avec le cache (démarrage rapide en 2G/3G) pendant
-  // qu'on rafraîchit "/" en arrière-plan. Sans cache, on attend le réseau ;
-  // en dernier recours on sert la page hors-ligne statique.
+  // Navigations (pages HTML) : on répond avec l'accueil en cache (démarrage rapide en
+  // 2G/3G), sinon par le réseau, et en dernier recours avec la page hors-ligne.
+  // L'accueil n'est renouvelé qu'à l'installation d'une nouvelle version, avec tous ses
+  // fichiers : mélanger deux versions donnerait une page blanche hors ligne.
   if (request.mode === "navigate" && !isStaticAsset) {
-    const networkFetch = fetch(request);
-
-    // Maintient le SW actif le temps de mettre le cache à jour.
-    event.waitUntil(
-      networkFetch
-        .then(async (resp) => {
-          if (resp.ok && isHtml(resp) && url.pathname !== "/offline.html") {
-            const cache = await caches.open(CACHE_NAME);
-            await cache.put("/", resp.clone());
-          }
-        })
-        .catch(() => {}),
-    );
-
     event.respondWith(
       (async () => {
         const cache = await caches.open(CACHE_NAME);
         const cached = await cache.match("/");
         if (cached) return cached;
         try {
-          return await networkFetch;
+          return await fetch(request);
         } catch {
           return (await cache.match("/offline.html")) || Response.error();
         }
@@ -115,7 +116,7 @@ self.addEventListener("fetch", (event) => {
         try {
           return await cacheFirst(request, cache);
         } catch {
-          const cached = await cache.match(request);
+          const cached = await caches.match(request);
           if (cached && !isHtml(cached)) return cached;
           throw new Error("offline and not cached");
         }

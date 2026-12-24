@@ -6,7 +6,8 @@ import { useLang } from "@/lib/i18n";
 import { useZone } from "@/lib/zone-store";
 import { usePharmacies, useAllPharmacies, useZones } from "@/lib/supabase-hooks";
 import { useUserLocation, haversineKm, formatKm } from "@/lib/geo";
-import { useModeOuverture } from "@/lib/horaires";
+import { gardePerimee, useModeOuverture } from "@/lib/horaires";
+import { GardePerimee } from "@/components/GardePerimee";
 import { useAutoZone } from "@/lib/use-auto-zone";
 import { SignalerDialog } from "@/components/SignalerDialog";
 import { PharmacySheet } from "@/components/PharmacySheet";
@@ -23,18 +24,18 @@ function normalize(s: string): string {
 function GardePage() {
   const { t, lang } = useLang();
   const { zone, setZone } = useZone();
-  const { zones } = useZones();
+  const { zones, loading: zonesLoading } = useZones();
   const { mode, libelle } = useModeOuverture();
   const [q, setQ] = useState("");
   const [sheet, setSheet] = useState<{ p: Pharmacy; km: number | null } | null>(null);
 
-  const { items: gardeList, loading: gardeLoading } = usePharmacies(zone || null);
+  const { items: gardeList, loading: gardeLoading, semaine } = usePharmacies(zone || null);
   const { items: allList, loading: allLoading } = useAllPharmacies(
     mode === "jour" ? zone || null : null,
   );
 
   const list = mode === "jour" ? allList : gardeList;
-  const loading = mode === "jour" ? allLoading : gardeLoading;
+  const loading = zonesLoading || (mode === "jour" ? allLoading : gardeLoading);
 
   const loc = useUserLocation();
   const locate = useAutoZone();
@@ -111,6 +112,12 @@ function GardePage() {
           )}
         </div>
 
+        {mode === "garde" && gardeList.length > 0 && gardePerimee(semaine) && (
+          <div className="-mx-4">
+            <GardePerimee semaine={semaine} />
+          </div>
+        )}
+
         <div className="mt-5 flex items-baseline justify-between gap-2">
           <h2 className="text-lg font-bold">
             {listHeader} {zoneLabel}
@@ -183,11 +190,11 @@ function GardePage() {
 
         {!loading && list.length === 0 && (
           <li className="rounded-2xl border border-dashed border-border p-6 text-center text-sm text-muted-foreground">
-            {t("no_pharmacies")}
+            {t(mode === "jour" || semaine ? "no_pharmacies" : "garde_unknown")}
           </li>
         )}
       </ul>
-      {sheet && (
+      {sheet && list.some((p) => p.id === sheet.p.id) && (
         <PharmacySheet pharmacy={sheet.p} distanceKm={sheet.km} onClose={() => setSheet(null)} />
       )}
     </AppShell>
