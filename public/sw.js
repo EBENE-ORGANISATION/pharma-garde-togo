@@ -75,32 +75,18 @@ self.addEventListener("fetch", (event) => {
   const isStaticAsset =
     sameOrigin && (url.pathname.startsWith("/static/") || url.pathname.startsWith("/icons/"));
 
-  // Navigations (HTML pages): stale-while-revalidate.
-  // On répond immédiatement avec le cache (démarrage rapide en 2G/3G) pendant
-  // qu'on rafraîchit "/" en arrière-plan. Sans cache, on attend le réseau ;
-  // en dernier recours on sert la page hors-ligne statique.
+  // Navigations (pages HTML) : on répond avec l'accueil en cache (démarrage rapide en
+  // 2G/3G), sinon par le réseau, et en dernier recours avec la page hors-ligne.
+  // L'accueil n'est renouvelé qu'à l'installation d'une nouvelle version, avec tous ses
+  // fichiers : mélanger deux versions donnerait une page blanche hors ligne.
   if (request.mode === "navigate" && !isStaticAsset) {
-    const networkFetch = fetch(request);
-
-    // Maintient le SW actif le temps de mettre le cache à jour.
-    event.waitUntil(
-      networkFetch
-        .then(async (resp) => {
-          if (resp.ok && isHtml(resp) && url.pathname !== "/offline.html") {
-            const cache = await caches.open(CACHE_NAME);
-            await cache.put("/", resp.clone());
-          }
-        })
-        .catch(() => {}),
-    );
-
     event.respondWith(
       (async () => {
         const cache = await caches.open(CACHE_NAME);
         const cached = await cache.match("/");
         if (cached) return cached;
         try {
-          return await networkFetch;
+          return await fetch(request);
         } catch {
           return (await cache.match("/offline.html")) || Response.error();
         }
