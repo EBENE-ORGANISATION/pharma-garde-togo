@@ -22,7 +22,25 @@ const PRECACHE_URLS = [
 // the app already handles offline data via IndexedDB (see src/lib/db.ts).
 const RUNTIME_CACHE_HOSTS = ["tile.openstreetmap.org"];
 
+// Appli Android (Capacitor) : elle embarque déjà ses fichiers. Un service worker laissé par une
+// ancienne version y rendrait l'ancienne page, bloquée sur l'écran de démarrage : celui-ci le
+// remplace, vide ses caches, se retire et recharge la page.
+const APPLI = self.location.origin === "https://localhost";
+
+async function retirerDeLAppli() {
+  const keys = await caches.keys();
+  await Promise.all(keys.filter((k) => k.startsWith("pharmagarde-")).map((k) => caches.delete(k)));
+  await self.clients.claim();
+  await self.registration.unregister();
+  // Sans attendre : la navigation attend elle-même la fin de l'activation.
+  for (const client of await self.clients.matchAll({ type: "window" })) client.navigate(client.url);
+}
+
 self.addEventListener("install", (event) => {
+  if (APPLI) {
+    self.skipWaiting();
+    return;
+  }
   event.waitUntil(
     caches
       .open(CACHE_NAME)
@@ -37,6 +55,10 @@ self.addEventListener("install", (event) => {
 });
 
 self.addEventListener("activate", (event) => {
+  if (APPLI) {
+    event.waitUntil(retirerDeLAppli());
+    return;
+  }
   event.waitUntil(
     caches
       .keys()
@@ -72,6 +94,7 @@ async function cacheFirst(request, cache) {
 }
 
 self.addEventListener("fetch", (event) => {
+  if (APPLI) return;
   const { request } = event;
   if (request.method !== "GET") return;
 

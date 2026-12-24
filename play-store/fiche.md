@@ -53,6 +53,16 @@ CONTACT
 ennodbelei75@gmail.com
 ```
 
+## Notes de la version 1.0.59 (500 caractères max)
+
+```
+• Sans Internet, l'application vous avertit si la liste de garde n'est plus celle de la semaine.
+• Elle ne présente plus une pharmacie comme étant de garde quand l'information manque.
+• Corrections pour un démarrage plus fiable après une mise à jour.
+
+Pensez toujours à appeler la pharmacie avant de vous déplacer.
+```
+
 ## Notes de la première version (500 caractères max)
 
 ```
