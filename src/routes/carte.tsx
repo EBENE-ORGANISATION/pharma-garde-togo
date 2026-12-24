@@ -434,10 +434,10 @@ function CartePage() {
 
           {/* Overlay hints (don't push page height) */}
           {filtered.length === 0 && (
-            <p className="absolute inset-x-6 top-6 rounded-2xl border border-dashed border-border bg-card/95 px-4 py-3 text-center text-xs font-semibold text-muted-foreground shadow-card">
+            <p className="absolute inset-x-6 top-20 z-[1000] rounded-2xl border border-dashed border-border bg-card/95 px-4 py-3 text-center text-xs font-semibold text-muted-foreground shadow-card">
               {q.trim()
                 ? t("no_results")
-                : t(mode === "jour" || semaine ? "no_pharmacies" : zonesLoading || gardeLoading ? "loading" : "garde_unknown")}
+                : t(mode === "garde" && semaine && gardeList.length === 0 ? "sans_garde_carte" : mode === "jour" || semaine ? "no_pharmacies" : zonesLoading || gardeLoading ? "loading" : "garde_unknown")}
             </p>
           )}
           {(loc.status === "denied" || loc.status === "unavailable") && (

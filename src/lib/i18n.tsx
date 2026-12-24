@@ -87,6 +87,15 @@ export const translations: Dict = {
     fr: "Liste de garde non chargée. Connectez-vous à Internet pour l'afficher.",
     en: "On-duty list not loaded. Connect to the internet to see it.",
   },
+  sans_garde_titre: { fr: "Pas de garde connue dans ce secteur", en: "No known on-duty list for this area" },
+  sans_garde_texte: {
+    fr: "Nous n'avons reçu aucune garde pour ces pharmacies. Elles peuvent être fermées : appelez avant de vous déplacer.",
+    en: "We have received no on-duty list for these pharmacies. They may be closed: call before travelling.",
+  },
+  sans_garde_carte: {
+    fr: "Pas de garde connue dans cette zone. Voir les pharmacies à appeler sur l'accueil.",
+    en: "No known on-duty list for this zone. See the pharmacies to call on the home screen.",
+  },
   offline_stale: { fr: "Hors-ligne · gardes à actualiser", en: "Offline · on-duty list out of date" },
   stale_title: { fr: "Gardes peut-être périmées", en: "On-duty list may be out of date" },
   stale_text: {

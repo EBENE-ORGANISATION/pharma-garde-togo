@@ -23,6 +23,7 @@ import { useZones, usePharmacies, useAllPharmacies, useEmergencies } from "@/lib
 import { useUserLocation, haversineKm, formatKm } from "@/lib/geo";
 import { gardePerimee, useModeOuverture } from "@/lib/horaires";
 import { GardePerimee } from "@/components/GardePerimee";
+import { SansGarde } from "@/components/SansGarde";
 import type { Pharmacy } from "@/lib/db";
 import { SignalerDialog } from "@/components/SignalerDialog";
 import { PharmacySheet } from "@/components/PharmacySheet";
@@ -63,19 +64,22 @@ function Index() {
   const { items: gardePharmacies, loading: gardeLoading, semaine } = usePharmacies(zone || null);
   const perimee = gardePharmacies.length > 0 && gardePerimee(semaine);
   const { items: allPharmacies } = useAllPharmacies(zone || null);
+  // Aucune garde connue pour la zone : le bloc SansGarde remplace la liste.
+  const sansGarde =
+    mode === "garde" && !!semaine && gardePharmacies.length === 0 && allPharmacies.length > 0;
 
   const pharmacies = mode === "jour" ? allPharmacies : gardePharmacies;
 
   const splashHidden = useRef(false);
   useEffect(() => {
     if (splashHidden.current) return;
-    if (pharmacies.length > 0) {
+    if (pharmacies.length > 0 || sansGarde) {
       splashHidden.current = true;
       requestAnimationFrame(() =>
         requestAnimationFrame(() => SplashScreen.hide().catch(() => {})),
       );
     }
-  }, [pharmacies]);
+  }, [pharmacies, sansGarde]);
 
   const loc = useUserLocation();
   const locate = useAutoZone();
@@ -191,9 +195,11 @@ function Index() {
           {t(
             !semaine && (loading || gardeLoading)
               ? "loading"
-              : perimee || !semaine
-                ? "offline_stale"
-                : "offline_available",
+              : sansGarde
+                ? "sans_garde_titre"
+                : perimee || !semaine
+                  ? "offline_stale"
+                  : "offline_available",
           )}
         </div>
 
@@ -254,8 +260,12 @@ function Index() {
 
       {mode === "garde" && perimee && <GardePerimee semaine={semaine} />}
 
+      {mode === "garde" && semaine && (
+        <SansGarde annuaire={allPharmacies} garde={gardePharmacies} coords={loc.coords} q={q} />
+      )}
+
       {/* Section title */}
-      <section className="px-4 pt-6">
+      <section className={sansGarde ? "hidden" : "px-4 pt-6"}>
         <div className="flex items-center gap-2 text-sm font-semibold text-muted-foreground">
           <Clock className="h-4 w-4 text-primary" />
           <span>{sectionLabel}</span>

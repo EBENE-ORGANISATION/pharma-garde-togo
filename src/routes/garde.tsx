@@ -8,6 +8,7 @@ import { usePharmacies, useAllPharmacies, useZones } from "@/lib/supabase-hooks"
 import { useUserLocation, haversineKm, formatKm } from "@/lib/geo";
 import { gardePerimee, useModeOuverture } from "@/lib/horaires";
 import { GardePerimee } from "@/components/GardePerimee";
+import { SansGarde } from "@/components/SansGarde";
 import { useAutoZone } from "@/lib/use-auto-zone";
 import { SignalerDialog } from "@/components/SignalerDialog";
 import { PharmacySheet } from "@/components/PharmacySheet";
@@ -30,9 +31,10 @@ function GardePage() {
   const [sheet, setSheet] = useState<{ p: Pharmacy; km: number | null } | null>(null);
 
   const { items: gardeList, loading: gardeLoading, semaine } = usePharmacies(zone || null);
-  const { items: allList, loading: allLoading } = useAllPharmacies(
-    mode === "jour" ? zone || null : null,
-  );
+  const { items: allList, loading: allLoading } = useAllPharmacies(zone || null);
+  // Aucune garde connue pour la zone : le bloc SansGarde remplace la liste.
+  const sansGarde =
+    mode === "garde" && !!semaine && gardeList.length === 0 && allList.length > 0;
 
   const list = mode === "jour" ? allList : gardeList;
   const loading = zonesLoading || (mode === "jour" ? allLoading : gardeLoading);
@@ -118,7 +120,13 @@ function GardePage() {
           </div>
         )}
 
-        <div className="mt-5 flex items-baseline justify-between gap-2">
+        {mode === "garde" && semaine && (
+          <div className="-mx-4">
+            <SansGarde annuaire={allList} garde={gardeList} coords={loc.coords} q={q} />
+          </div>
+        )}
+
+        <div className={sansGarde ? "hidden" : "mt-5 flex items-baseline justify-between gap-2"}>
           <h2 className="text-lg font-bold">
             {listHeader} {zoneLabel}
           </h2>
@@ -188,7 +196,7 @@ function GardePage() {
           );
         })}
 
-        {!loading && list.length === 0 && (
+        {!loading && !sansGarde && list.length === 0 && (
           <li className="rounded-2xl border border-dashed border-border p-6 text-center text-sm text-muted-foreground">
             {t(mode === "jour" || semaine ? "no_pharmacies" : "garde_unknown")}
           </li>
