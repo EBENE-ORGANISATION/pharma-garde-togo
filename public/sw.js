@@ -27,6 +27,11 @@ self.addEventListener("install", (event) => {
     caches
       .open(CACHE_NAME)
       .then((cache) => cache.addAll(PRECACHE_URLS))
+      .catch(async (error) => {
+        // Installation incomplète : ne pas laisser un cache vide passer pour la version précédente.
+        await caches.delete(CACHE_NAME);
+        throw error;
+      })
       .then(() => self.skipWaiting()),
   );
 });

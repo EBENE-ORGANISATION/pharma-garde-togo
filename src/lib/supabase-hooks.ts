@@ -139,16 +139,16 @@ export function usePharmacies(zoneId: string | null) {
     }
     // Zone changée : on repart de zéro pour ne jamais montrer la liste d'une autre zone.
     setItems([]);
+    setSemaine(null);
     setLoading(true);
     (async () => {
-      // 1. cache-first
+      // 1. cache-first : la liste publiée elle-même, pour que pharmacies et semaine aillent ensemble.
       if (db) {
         try {
-          const cached = await db.pharmacies.where("zone_id").equals(zoneId).toArray();
           const snap = await db.snapshots.get(zoneId);
-          if (!cancelled && cached.length > 0) {
-            setItems([...cached].sort(byNom));
-            setSemaine(snap?.semaine ?? null);
+          if (!cancelled && snap?.data?.pharmacies) {
+            setItems([...snap.data.pharmacies].sort(byNom));
+            setSemaine(snap.semaine);
             setLoading(false);
           }
         } catch {
@@ -169,21 +169,16 @@ export function usePharmacies(zoneId: string | null) {
         if (snapError) throw snapError;
         const snapPharmacies = (snap?.data as { pharmacies?: Pharmacy[] } | null)?.pharmacies;
         if (snap && Array.isArray(snapPharmacies)) {
-          const fresh = [...snapPharmacies].sort(byNom);
-          setItems(fresh);
+          setItems([...snapPharmacies].sort(byNom));
           setSemaine(snap.semaine);
           if (db) {
-            await db.transaction("rw", db.pharmacies, db.snapshots, async () => {
-              await db.pharmacies.where("zone_id").equals(zoneId).delete();
-              await db.pharmacies.bulkPut(fresh);
-              await db.snapshots.put({
-                zone_id: zoneId,
-                version: snap.version,
-                semaine: snap.semaine,
-                published_at: snap.published_at,
-                data: snap.data as ZoneSnapshot["data"],
-                cached_at: Date.now(),
-              });
+            await db.snapshots.put({
+              zone_id: zoneId,
+              version: snap.version,
+              semaine: snap.semaine,
+              published_at: snap.published_at,
+              data: snap.data as ZoneSnapshot["data"],
+              cached_at: Date.now(),
             });
           }
         }

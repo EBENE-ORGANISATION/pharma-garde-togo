@@ -83,6 +83,10 @@ export const translations: Dict = {
     en: "PharmaGarde helps you quickly find on-duty pharmacies in Togo, even on a slow connection.",
   },
   offline_available: { fr: "Disponible hors-ligne · à jour", en: "Available offline · up to date" },
+  garde_unknown: {
+    fr: "Liste de garde non chargée. Connectez-vous à Internet pour l'afficher.",
+    en: "On-duty list not loaded. Connect to the internet to see it.",
+  },
   offline_stale: { fr: "Hors-ligne · gardes à actualiser", en: "Offline · on-duty list out of date" },
   stale_title: { fr: "Gardes peut-être périmées", en: "On-duty list may be out of date" },
   stale_text: {

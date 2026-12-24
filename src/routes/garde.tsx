@@ -24,7 +24,7 @@ function normalize(s: string): string {
 function GardePage() {
   const { t, lang } = useLang();
   const { zone, setZone } = useZone();
-  const { zones } = useZones();
+  const { zones, loading: zonesLoading } = useZones();
   const { mode, libelle } = useModeOuverture();
   const [q, setQ] = useState("");
   const [sheet, setSheet] = useState<{ p: Pharmacy; km: number | null } | null>(null);
@@ -35,7 +35,7 @@ function GardePage() {
   );
 
   const list = mode === "jour" ? allList : gardeList;
-  const loading = mode === "jour" ? allLoading : gardeLoading;
+  const loading = zonesLoading || (mode === "jour" ? allLoading : gardeLoading);
 
   const loc = useUserLocation();
   const locate = useAutoZone();
@@ -190,11 +190,11 @@ function GardePage() {
 
         {!loading && list.length === 0 && (
           <li className="rounded-2xl border border-dashed border-border p-6 text-center text-sm text-muted-foreground">
-            {t("no_pharmacies")}
+            {t(mode === "jour" || semaine ? "no_pharmacies" : "garde_unknown")}
           </li>
         )}
       </ul>
-      {sheet && (
+      {sheet && list.some((p) => p.id === sheet.p.id) && (
         <PharmacySheet pharmacy={sheet.p} distanceKm={sheet.km} onClose={() => setSheet(null)} />
       )}
     </AppShell>

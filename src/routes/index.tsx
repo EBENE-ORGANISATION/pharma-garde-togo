@@ -60,7 +60,7 @@ function Index() {
   const { zones, loading } = useZones();
   const { mode, libelle, fermeture } = useModeOuverture();
 
-  const { items: gardePharmacies, semaine } = usePharmacies(zone || null);
+  const { items: gardePharmacies, loading: gardeLoading, semaine } = usePharmacies(zone || null);
   const perimee = gardePharmacies.length > 0 && gardePerimee(semaine);
   const { items: allPharmacies } = useAllPharmacies(zone || null);
 
@@ -188,7 +188,13 @@ function Index() {
             <span className="relative inline-flex h-2 w-2 rounded-full bg-white" />
           </span>
           <Wifi className="h-3.5 w-3.5" />
-          {t(perimee ? "offline_stale" : "offline_available")}
+          {t(
+            !semaine && (loading || gardeLoading)
+              ? "loading"
+              : perimee || !semaine
+                ? "offline_stale"
+                : "offline_available",
+          )}
         </div>
 
         {/* Zone selector card */}
@@ -300,7 +306,7 @@ function Index() {
           </article>
         ) : (
           <div className="mt-3 rounded-[24px] border border-dashed border-border bg-card p-5 text-sm text-muted-foreground">
-            {t("no_pharmacies")}
+            {t(mode === "jour" || semaine ? "no_pharmacies" : loading || gardeLoading ? "loading" : "garde_unknown")}
           </div>
         )}
       </section>
@@ -329,7 +335,9 @@ function Index() {
                     {[
                       p.adresse,
                       km != null ? formatKm(km, lang) : null,
-                      `${t("open_until_short")} ${fermeture}h`,
+                      mode === "garde" && perimee
+                        ? t("status_to_confirm").toLowerCase()
+                        : `${t("open_until_short")} ${fermeture}h`,
                     ]
                       .filter(Boolean)
                       .join(" · ")}
@@ -405,7 +413,7 @@ function Index() {
         <ChevronRight />
       </span>
 
-      {sheet && (
+      {sheet && pharmacies.some((p) => p.id === sheet.p.id) && (
         <PharmacySheet pharmacy={sheet.p} distanceKm={sheet.km} onClose={() => setSheet(null)} />
       )}
     </AppShell>
