@@ -155,6 +155,7 @@ export const translations: Dict = {
     fr: "Touchez Partager, puis « Sur l'écran d'accueil », puis « Ajouter ».",
     en: "Tap Share, then “Add to Home Screen”, then “Add”.",
   },
+  google_play: { fr: "Disponible sur Google Play", en: "Available on Google Play" },
   install_ok: { fr: "J'ai compris", en: "Got it" },
   privacy_policy: { fr: "Politique de confidentialité", en: "Privacy policy" },
   terms: { fr: "Conditions d'utilisation", en: "Terms of use" },

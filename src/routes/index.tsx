@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { Capacitor } from "@capacitor/core";
 import { SplashScreen } from "@capacitor/splash-screen";
 import {
   Pill,
@@ -12,6 +13,7 @@ import {
   ChevronDown,
   AlertTriangle,
   Search,
+  Smartphone,
   X,
 } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
@@ -382,6 +384,8 @@ function Index() {
         </button>
       </section>
 
+      <GooglePlayLink />
+
       {/* Disclaimer */}
       <section className="px-4 pb-6 pt-7">
         <div className="flex gap-2 rounded-2xl bg-primary-soft/60 px-3.5 py-3 text-[11px] leading-snug text-primary-dark/80">
@@ -399,6 +403,28 @@ function Index() {
         <PharmacySheet pharmacy={sheet.p} distanceKm={sheet.km} onClose={() => setSheet(null)} />
       )}
     </AppShell>
+  );
+}
+
+// Site web seulement : inutile dans l'appli Android et sur iPhone.
+function GooglePlayLink() {
+  const { t } = useLang();
+  const [show, setShow] = useState(false);
+  useEffect(() => {
+    setShow(!Capacitor.isNativePlatform() && !/iPhone|iPad|iPod/.test(navigator.userAgent));
+  }, []);
+  if (!show) return null;
+  return (
+    <section className="px-4 pt-3">
+      <a
+        href="https://play.google.com/store/apps/details?id=tg.pharmagarde.app"
+        target="_blank"
+        rel="noopener noreferrer"
+        className="inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-primary px-3 py-3 text-sm font-bold text-primary-foreground shadow-card active:scale-[0.99]"
+      >
+        <Smartphone className="h-4 w-4" /> {t("google_play")}
+      </a>
+    </section>
   );
 }
 
