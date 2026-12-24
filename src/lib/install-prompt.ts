@@ -8,6 +8,9 @@ type BeforeInstallPromptEvent = Event & {
   userChoice: Promise<{ outcome: "accepted" | "dismissed" }>;
 };
 
+export const GOOGLE_PLAY_URL =
+  "https://play.google.com/store/apps/details?id=tg.pharmagarde.app";
+
 const KEY = "pg_install_dismissed_at";
 const DISMISS_MS = 30 * 24 * 60 * 60 * 1000;
 
