@@ -43,11 +43,14 @@ self.addEventListener("activate", (event) => {
   );
 });
 
+const isHtml = (response) => (response.headers.get("content-type") || "").includes("text/html");
+
+// Un fichier statique n'est jamais du HTML : ce serait la page d'accueil servie à sa place.
 async function cacheFirst(request, cache) {
   const cached = await cache.match(request);
-  if (cached) return cached;
+  if (cached && !isHtml(cached)) return cached;
   const response = await fetch(request);
-  if (response.ok || response.type === "opaque") {
+  if ((response.ok && !isHtml(response)) || response.type === "opaque") {
     cache.put(request, response.clone());
   }
   return response;
@@ -65,18 +68,22 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
+  const sameOrigin = url.origin === self.location.origin;
+  const isStaticAsset =
+    sameOrigin && (url.pathname.startsWith("/static/") || url.pathname.startsWith("/icons/"));
+
   // Navigations (HTML pages): stale-while-revalidate.
   // On répond immédiatement avec le cache (démarrage rapide en 2G/3G) pendant
   // qu'on rafraîchit "/" en arrière-plan. Sans cache, on attend le réseau ;
   // en dernier recours on sert la page hors-ligne statique.
-  if (request.mode === "navigate") {
+  if (request.mode === "navigate" && !isStaticAsset) {
     const networkFetch = fetch(request);
 
     // Maintient le SW actif le temps de mettre le cache à jour.
     event.waitUntil(
       networkFetch
         .then(async (resp) => {
-          if (resp.ok) {
+          if (resp.ok && isHtml(resp) && url.pathname !== "/offline.html") {
             const cache = await caches.open(CACHE_NAME);
             await cache.put("/", resp.clone());
           }
@@ -99,9 +106,6 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  const sameOrigin = url.origin === self.location.origin;
-  const isStaticAsset =
-    sameOrigin && (url.pathname.startsWith("/assets/") || url.pathname.startsWith("/icons/"));
   const isRuntimeHost = RUNTIME_CACHE_HOSTS.includes(url.hostname);
 
   if (isStaticAsset || isRuntimeHost) {
@@ -112,7 +116,7 @@ self.addEventListener("fetch", (event) => {
           return await cacheFirst(request, cache);
         } catch {
           const cached = await cache.match(request);
-          if (cached) return cached;
+          if (cached && !isHtml(cached)) return cached;
           throw new Error("offline and not cached");
         }
       })(),
