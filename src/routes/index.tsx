@@ -21,7 +21,8 @@ import { useLang } from "@/lib/i18n";
 import { useZone } from "@/lib/zone-store";
 import { useZones, usePharmacies, useAllPharmacies, useEmergencies } from "@/lib/supabase-hooks";
 import { useUserLocation, haversineKm, formatKm } from "@/lib/geo";
-import { useModeOuverture } from "@/lib/horaires";
+import { gardePerimee, useModeOuverture } from "@/lib/horaires";
+import { GardePerimee } from "@/components/GardePerimee";
 import type { Pharmacy } from "@/lib/db";
 import { SignalerDialog } from "@/components/SignalerDialog";
 import { PharmacySheet } from "@/components/PharmacySheet";
@@ -59,7 +60,8 @@ function Index() {
   const { zones, loading } = useZones();
   const { mode, libelle, fermeture } = useModeOuverture();
 
-  const { items: gardePharmacies } = usePharmacies(zone || null);
+  const { items: gardePharmacies, semaine } = usePharmacies(zone || null);
+  const perimee = gardePharmacies.length > 0 && gardePerimee(semaine);
   const { items: allPharmacies } = useAllPharmacies(zone || null);
 
   const pharmacies = mode === "jour" ? allPharmacies : gardePharmacies;
@@ -124,7 +126,8 @@ function Index() {
   const hero = matched[0];
   const others = matched.slice(1, 5);
 
-  const statusLabel = mode === "jour" ? t("status_open") : t("status_on_duty");
+  const statusLabel = 
+    mode === "jour" ? t("status_open") : t(perimee ? "status_to_confirm" : "status_on_duty");
   const sectionLabel = mode === "jour" ? t("today_open") : t("tonight_on_duty");
   const othersLabel = mode === "jour" ? t("other_open") : t("other_on_duty");
 
@@ -185,7 +188,7 @@ function Index() {
             <span className="relative inline-flex h-2 w-2 rounded-full bg-white" />
           </span>
           <Wifi className="h-3.5 w-3.5" />
-          {t("offline_available")}
+          {t(perimee ? "offline_stale" : "offline_available")}
         </div>
 
         {/* Zone selector card */}
@@ -242,6 +245,8 @@ function Index() {
           )}
         </div>
       </section>
+
+      {mode === "garde" && perimee && <GardePerimee semaine={semaine} />}
 
       {/* Section title */}
       <section className="px-4 pt-6">

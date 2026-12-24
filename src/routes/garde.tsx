@@ -6,7 +6,8 @@ import { useLang } from "@/lib/i18n";
 import { useZone } from "@/lib/zone-store";
 import { usePharmacies, useAllPharmacies, useZones } from "@/lib/supabase-hooks";
 import { useUserLocation, haversineKm, formatKm } from "@/lib/geo";
-import { useModeOuverture } from "@/lib/horaires";
+import { gardePerimee, useModeOuverture } from "@/lib/horaires";
+import { GardePerimee } from "@/components/GardePerimee";
 import { useAutoZone } from "@/lib/use-auto-zone";
 import { SignalerDialog } from "@/components/SignalerDialog";
 import { PharmacySheet } from "@/components/PharmacySheet";
@@ -28,7 +29,7 @@ function GardePage() {
   const [q, setQ] = useState("");
   const [sheet, setSheet] = useState<{ p: Pharmacy; km: number | null } | null>(null);
 
-  const { items: gardeList, loading: gardeLoading } = usePharmacies(zone || null);
+  const { items: gardeList, loading: gardeLoading, semaine } = usePharmacies(zone || null);
   const { items: allList, loading: allLoading } = useAllPharmacies(
     mode === "jour" ? zone || null : null,
   );
@@ -110,6 +111,12 @@ function GardePage() {
             <p className="mt-2 text-xs text-muted-foreground">{t("location_unavailable")}</p>
           )}
         </div>
+
+        {mode === "garde" && gardeList.length > 0 && gardePerimee(semaine) && (
+          <div className="-mx-4">
+            <GardePerimee semaine={semaine} />
+          </div>
+        )}
 
         <div className="mt-5 flex items-baseline justify-between gap-2">
           <h2 className="text-lg font-bold">

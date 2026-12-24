@@ -39,6 +39,8 @@ self.addEventListener("activate", (event) => {
         Promise.all(
           keys
             .filter((key) => key.startsWith("pharmagarde-") && key !== CACHE_NAME)
+            // On garde la version précédente : des pages déjà ouvertes s'en servent encore.
+            .slice(0, -1)
             .map((key) => caches.delete(key)),
         ),
       )
@@ -53,6 +55,11 @@ async function cacheFirst(request, cache) {
   const cached = await cache.match(request);
   if (cached && !isHtml(cached)) return cached;
   const response = await fetch(request);
+  if (response.status === 404) {
+    // Page restée ouverte pendant une mise à jour : fichier de la version précédente.
+    const previous = await caches.match(request);
+    if (previous && !isHtml(previous)) return previous;
+  }
   if ((response.ok && !isHtml(response)) || response.type === "opaque") {
     cache.put(request, response.clone());
   }
@@ -104,7 +111,7 @@ self.addEventListener("fetch", (event) => {
         try {
           return await cacheFirst(request, cache);
         } catch {
-          const cached = await cache.match(request);
+          const cached = await caches.match(request);
           if (cached && !isHtml(cached)) return cached;
           throw new Error("offline and not cached");
         }

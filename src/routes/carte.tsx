@@ -16,7 +16,8 @@ import { useLang } from "@/lib/i18n";
 import { useZone } from "@/lib/zone-store";
 import { usePharmacies, useAllPharmacies, useZones } from "@/lib/supabase-hooks";
 import { useUserLocation, haversineKm, formatKm } from "@/lib/geo";
-import { useModeOuverture } from "@/lib/horaires";
+import { gardePerimee, useModeOuverture } from "@/lib/horaires";
+import { GardePerimee } from "@/components/GardePerimee";
 import type { Pharmacy } from "@/lib/db";
 import { SignalerDialog } from "@/components/SignalerDialog";
 import { useAutoZone } from "@/lib/use-auto-zone";
@@ -52,7 +53,8 @@ function CartePage() {
   const { zones } = useZones();
   const { mode, libelle } = useModeOuverture();
 
-  const { items: gardeList } = usePharmacies(zone || null);
+  const { items: gardeList, semaine } = usePharmacies(zone || null);
+  const perimee = gardeList.length > 0 && gardePerimee(semaine);
   const { items: allList } = useAllPharmacies(mode === "jour" ? zone || null : null);
   const list = mode === "jour" ? allList : gardeList;
 
@@ -225,7 +227,8 @@ function CartePage() {
   }, [ready, filtered, loc.coords, nearestId, fitAll, origin]);
 
   const currentZone = zones.find((z) => z.id === zone);
-  const statusLabel = mode === "jour" ? t("status_open") : t("status_on_duty");
+  const statusLabel =
+    mode === "jour" ? t("status_open") : t(perimee ? "status_to_confirm" : "status_on_duty");
 
   const selectedKm =
     selected && searchPoint && selected.latitude != null && selected.longitude != null
@@ -369,6 +372,8 @@ function CartePage() {
             )}
           </div>
         </section>
+
+        {mode === "garde" && perimee && <GardePerimee semaine={semaine} />}
 
         {/* Map fills remaining space */}
         <section className="relative z-0 mt-2 min-h-0 flex-1 px-4 pb-3">

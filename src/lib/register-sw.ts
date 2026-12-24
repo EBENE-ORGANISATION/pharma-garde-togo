@@ -7,7 +7,18 @@ export function registerServiceWorker() {
   if (!import.meta.env.PROD) return;
 
   // L'appli Android embarque déjà ses fichiers : un cache y servirait l'ancienne version après une mise à jour.
-  if (Capacitor.isNativePlatform()) return;
+  // D'anciennes versions ont pu en installer un : on le retire.
+  if (Capacitor.isNativePlatform()) {
+    void navigator.serviceWorker
+      .getRegistrations()
+      .then((regs) => Promise.all(regs.map((reg) => reg.unregister())))
+      .then(() => caches.keys())
+      .then((keys) =>
+        Promise.all(keys.filter((k) => k.startsWith("pharmagarde-")).map((k) => caches.delete(k))),
+      )
+      .catch(() => {});
+    return;
+  }
 
   const register = () => {
     navigator.serviceWorker.register("/sw.js").catch((error) => {
