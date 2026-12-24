@@ -3,6 +3,7 @@ import { Share } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useLang } from "@/lib/i18n";
 import {
+  GOOGLE_PLAY_URL,
   canPrompt,
   dismiss,
   isDismissed,
@@ -13,11 +14,13 @@ import {
   subscribe,
 } from "@/lib/install-prompt";
 
-type Mode = null | "android" | "ios";
+// play : Android, vers Google Play ; pwa : invite du navigateur (ordinateur) ; ios : étapes Safari.
+type Mode = null | "play" | "pwa" | "ios";
 
 function currentMode(): Mode {
   if (Capacitor.isNativePlatform() || isStandalone() || isInstalled() || isDismissed()) return null;
-  if (canPrompt()) return "android";
+  if (/Android/.test(navigator.userAgent)) return "play";
+  if (canPrompt()) return "pwa";
   return isIosSafari() ? "ios" : null;
 }
 
@@ -55,8 +58,8 @@ export function InstallBanner() {
             <img src="/icons/icon-192.png" alt="" className="h-10 w-10 shrink-0 rounded-xl" />
             <div className="min-w-0">
               <p className="text-sm font-bold text-primary-dark">{t("install_title")}</p>
-              {mode === "android" ? (
-                <p>{t("install_text")}</p>
+              {mode !== "ios" ? (
+                <p>{t(mode === "play" ? "google_play" : "install_text")}</p>
               ) : (
                 <p>
                   {t("install_ios_steps")}{" "}
@@ -68,7 +71,7 @@ export function InstallBanner() {
               )}
             </div>
           </div>
-          {mode === "android" ? (
+          {mode !== "ios" ? (
             <div className="mt-2.5 grid grid-cols-2 gap-2">
               <button
                 type="button"
@@ -77,14 +80,26 @@ export function InstallBanner() {
               >
                 {t("install_later")}
               </button>
-              <button
-                type="button"
-                onClick={install}
-                disabled={busy}
-                className="rounded-xl bg-primary px-3 py-2 font-bold text-primary-foreground disabled:opacity-60"
-              >
-                {t("install_button")}
-              </button>
+              {mode === "play" ? (
+                <a
+                  href={GOOGLE_PLAY_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={dismiss}
+                  className="rounded-xl bg-primary px-3 py-2 text-center font-bold text-primary-foreground"
+                >
+                  {t("install_button")}
+                </a>
+              ) : (
+                <button
+                  type="button"
+                  onClick={install}
+                  disabled={busy}
+                  className="rounded-xl bg-primary px-3 py-2 font-bold text-primary-foreground disabled:opacity-60"
+                >
+                  {t("install_button")}
+                </button>
+              )}
             </div>
           ) : (
             <button

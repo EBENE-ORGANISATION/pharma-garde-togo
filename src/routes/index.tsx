@@ -26,6 +26,7 @@ import type { Pharmacy } from "@/lib/db";
 import { SignalerDialog } from "@/components/SignalerDialog";
 import { PharmacySheet } from "@/components/PharmacySheet";
 import { useAutoZone } from "@/lib/use-auto-zone";
+import { GOOGLE_PLAY_URL } from "@/lib/install-prompt";
 
 export const Route = createFileRoute("/")({
   component: Index,
@@ -417,7 +418,7 @@ function GooglePlayLink() {
   return (
     <section className="px-4 pt-3">
       <a
-        href="https://play.google.com/store/apps/details?id=tg.pharmagarde.app"
+        href={GOOGLE_PLAY_URL}
         target="_blank"
         rel="noopener noreferrer"
         className="inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-primary px-3 py-3 text-sm font-bold text-primary-foreground shadow-card active:scale-[0.99]"
